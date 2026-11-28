@@ -74,3 +74,39 @@ public:
         return ans;
     }
 };
+
+
+// using ordered_multiset
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
+
+using namespace __gnu_pbds;
+
+template <class T>
+using ordered_multiset = tree<T, null_type, less_equal<T>, rb_tree_tag, tree_order_statistics_node_update>;
+
+class Solution {
+public:
+    vector<double> medianSlidingWindow(vector<int>& nums, int k) {
+        vector<double> ans;
+        ordered_multiset<double> st;
+        int i = 0, j = 0, n = nums.size();
+        while(j < n) {
+            st.insert(nums[j]);
+            if(j-i+1 < k) j++;
+            else {
+                if(k % 2 == 0) {
+                    double a = *st.find_by_order((k-1)/2);
+                    double b = *st.find_by_order(k/2);
+                    ans.push_back((a+b)/2*1.0);
+                }
+                else ans.push_back(*st.find_by_order((k-1)/2));
+                st.erase(st.find_by_order(st.order_of_key(nums[i])));
+                i++;
+                j++;
+            }
+        }
+        return ans;
+
+    }
+};
