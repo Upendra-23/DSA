@@ -1,0 +1,26 @@
+// https://leetcode.com/problems/subarray-sums-divisible-by-k/
+
+// TC: O(N)
+// SC: O(N)
+class Solution {
+public:
+    int subarraysDivByK(vector<int>& arr, int k) {
+        int n = arr.size();
+        unordered_map<int,int> mp;
+        mp[0] = 1;
+        
+        int pfsum = 0, ans = 0;
+        for(int i=0;i<n;i++) {
+            pfsum += arr[i];
+            
+            int rem = ((pfsum % k) + k) % k;
+            
+            if(mp.find(rem) != mp.end()) {
+                ans += mp[rem];
+            }
+            
+            mp[rem]++;
+        }
+        return ans;
+    }
+};
