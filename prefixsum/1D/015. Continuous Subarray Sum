@@ -1,0 +1,24 @@
+// https://leetcode.com/problems/continuous-subarray-sum/
+
+// TC: O(N)
+// SC: O(N)
+class Solution {
+public:
+    using ll = long long;
+    bool checkSubarraySum(vector<int>& nums, int k) {
+        unordered_map<int,int> mp;
+        mp[0] = -1;
+        int pfsum = 0;
+
+        for(int i=0;i<nums.size();i++) {
+            pfsum += nums[i];
+            int rem = pfsum % k;
+            if(mp.find(rem) != mp.end()) {
+                if(i - mp[rem] >= 2)
+                    return true;
+            }
+            else mp[rem] = i;
+        }
+        return false;
+    }
+};
