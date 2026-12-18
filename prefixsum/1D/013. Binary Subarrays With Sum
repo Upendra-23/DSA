@@ -1,0 +1,19 @@
+// https://leetcode.com/problems/binary-subarrays-with-sum/
+
+// TC: O(N)
+// SC: O(N)
+class Solution {
+public:
+    int numSubarraysWithSum(vector<int>& nums, int goal) {
+        unordered_map<int,int> mp;
+        int pfsum = 0, ans = 0;
+        mp[0] = 1;
+
+        for(int i=0;i<nums.size();i++) {
+            pfsum += nums[i];
+            ans += mp[pfsum-goal];
+            mp[pfsum]++;
+        }
+        return ans;
+    }
+};
