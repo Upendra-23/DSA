@@ -1,27 +1,51 @@
+// https://www.geeksforgeeks.org/problems/minimal-cost/1
+
+// TC: O(N)
+// SC: O(N)
 class Solution {
-    int fun(int ind,int k,vector<int> &arr,vector<int> &dp){
+    int fun(int ind, int k, vector<int> &arr, vector<int> &dp) {
         if(ind == 0) return 0;
         if(dp[ind] != -1) return dp[ind];
-        int ans = 1e9;
-        for(int i=1;i<=k;i++){
-            if(ind-i >= 0)
-                ans = min(ans, abs(arr[ind]-arr[ind-i]) + fun(ind-i,k,arr,dp));
+        
+        int minCost = INT_MAX;
+        for(int j=1;j<=k;j++) {
+            if(ind-j >= 0) {
+                int jump = fun(ind-j, k, arr, dp) + abs(arr[ind] - arr[ind-j]); 
+                minCost = min(minCost, jump);
+            }
         }
-        return dp[ind] = ans;
+        return dp[ind] = minCost;
     }
   public:
     int minimizeCost(int k, vector<int>& arr) {
         int n = arr.size();
+        vector<int> dp(n, -1);
+        return fun(n-1, k, arr, dp);
+    }
+};
+
+// TC: O(N)
+// SC: O(N)
+class Solution {
+  public:
+    int minimizeCost(int k, vector<int>& arr) {
+        // code here
+        int n = arr.size();
         vector<int> dp(n, 0);
         
-        for(int ind=1;ind<n;ind++){
-            int ans = 1e9;
-            for(int i=1;i<=k;i++){
-                if(ind-i >= 0)
-                    ans = min(ans, abs(arr[ind]-arr[ind-i]) + dp[ind-i]);
+        dp[0] = 0;
+        
+        for(int ind=1;ind<n;ind++) {
+            int minCost = INT_MAX;
+            for(int j=1;j<=k;j++) {
+                if(ind-j >= 0) {
+                    int jump = dp[ind-j] + abs(arr[ind] - arr[ind-j]); 
+                    minCost = min(minCost, jump);
+                }
             }
-            dp[ind] = ans;
+            dp[ind] = minCost;
         }
+        
         return dp[n-1];
     }
 };
