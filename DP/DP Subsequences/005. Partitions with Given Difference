@@ -85,3 +85,38 @@ class Solution {
         return prev[k];
     }
 };
+
+// TC: O(N * K)
+// SC: O(N * K)
+// Approach is similar to 003. Array partition with minimum difference
+class Solution {
+    int mod = (int)(1e9+7);
+  public:
+   int countPartitions(int n, int diff, vector<int>& arr) {
+        int k = accumulate(arr.begin(), arr.end(), 0);
+
+        vector<vector<int>> dp(n+1, vector<int> (k+1, 0));
+
+        dp[0][0] = 1;
+
+        for(int i=1;i<=n;i++) {
+            for(int target=0;target<=k;target++) {
+                int notpick = dp[i-1][target];
+                int pick = 0;
+                if(target >= arr[i-1])
+                    pick = dp[i-1][target-arr[i-1]];
+                dp[i][target] = (pick + notpick) % mod;
+            }
+        }
+
+        int ans = 0;
+        for(int s1=0;s1<=k;s1++) {
+            if(s1 - (k-s1) == diff) {
+                ans = dp[n][s1];
+                break;
+            }
+        }
+
+        return ans;
+    }
+};
