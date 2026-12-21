@@ -1,21 +1,48 @@
+// https://leetcode.com/problems/coin-change/
+
 class Solution {
-    int fun(int ind,int target,vector<int> &coins,vector<vector<int>> &dp){
-        if(ind == 0){
-            if(target % coins[0] == 0) return target/coins[0];
+    int fun(int i, int target, vector<int> &coins, vector<vector<int>> &dp) {
+        if(i == 0) {
+            if(target == 0) return 0;
             return 1e9;
         }
-        if(dp[ind][target] != -1) return dp[ind][target];
-        int notpick = 0 + fun(ind-1,target,coins,dp);
+        if(dp[i][target] != -1) return dp[i][target];
+        int notpick = fun(i-1, target, coins, dp);
         int pick = 1e9;
-        if(coins[ind] <= target)
-            pick = 1+fun(ind,target-coins[ind],coins,dp);
-        return dp[ind][target] = min(pick, notpick);
+        if(target >= coins[i-1])
+            pick = 1 + fun(i, target-coins[i-1], coins, dp);
+        return dp[i][target] = min(pick, notpick);
     }
 public:
     int coinChange(vector<int>& coins, int amount) {
         int n = coins.size();
-        vector<vector<int>> dp(n, vector<int> (amount+1, -1));
-        int ans = fun(n-1,amount,coins,dp);
+        vector<vector<int>> dp(n+1, vector<int> (amount+1, -1));
+        int ans = fun(n, amount, coins, dp);
+        if(ans == 1e9) return -1;
+        return ans;
+    }
+};
+
+
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        int n = coins.size();
+        vector<vector<int>> dp(n+1, vector<int> (amount+1, 1e9));
+
+        dp[0][0] = 0;
+
+        for(int i=1;i<=n;i++) {
+            for(int target=0;target<=amount;target++) {
+                int notpick = dp[i-1][target];
+                int pick = 1e9;
+                if(target >= coins[i-1])
+                    pick = 1 + dp[i][target-coins[i-1]];
+                dp[i][target] = min(pick, notpick);
+            }
+        }
+
+        int ans = dp[n][amount];
         if(ans == 1e9) return -1;
         return ans;
     }
