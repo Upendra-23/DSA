@@ -1,0 +1,42 @@
+// https://cses.fi/problemset/task/2220/
+
+#include<bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+ll dp[20][2][11][2];
+
+ll fun(ll ind, bool tight, ll prev, bool lz, string &s) {
+
+	if (ind == s.size()) return 1;
+
+	if (dp[ind][tight][prev][lz] != -1) return dp[ind][tight][prev][lz];
+
+	ll lb = 0, ub = tight ? s[ind] - '0' : 9;
+	ll res = 0;
+	for (ll cd = 0; cd <= ub; cd++) {
+		if (cd == prev && !lz) continue;
+		res += fun(ind + 1, tight && (cd == ub), cd, lz && (cd == 0), s);
+	}
+	return dp[ind][tight][prev][lz] = res;
+}
+
+ll solve(ll a, ll b) {
+
+	string l = to_string(a - 1);
+	string r = to_string(b);
+
+	memset(dp, -1, sizeof(dp));
+	ll ans2 = fun(0, 1, 10, 1, r);
+
+	memset(dp, -1, sizeof(dp));
+	ll ans1 = fun(0, 1, 10, 1, l);
+
+	return ans2 - ans1;
+}
+
+int main() {
+	ll a, b;
+	cin >> a >> b;
+	cout << solve(a, b);
+}
