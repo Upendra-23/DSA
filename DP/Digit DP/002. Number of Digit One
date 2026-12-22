@@ -1,0 +1,27 @@
+// https://leetcode.com/problems/number-of-digit-one/
+
+class Solution {
+
+    int dp[11][2][10];
+
+    int fun(int ind, bool tight, int cnt, string &s) {
+
+        if(ind == s.size()) return cnt;
+
+        if(dp[ind][tight][cnt] != -1) return dp[ind][tight][cnt];
+
+        int lb = 0, ub = tight ? s[ind]-'0' : 9;
+        int res = 0;
+        for(int cd = lb; cd <= ub; cd++) {
+            res += fun(ind+1, tight && (cd == ub), cnt + (cd == 1), s);
+        }
+
+        return dp[ind][tight][cnt] = res;
+    }
+public:
+    int countDigitOne(int n) {
+        string s = to_string(n);
+        memset(dp, -1, sizeof(dp));
+        return fun(0, 1, 0, s);
+    }
+};
