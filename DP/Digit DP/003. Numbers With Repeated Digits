@@ -1,0 +1,31 @@
+// https://leetcode.com/problems/numbers-with-repeated-digits/
+
+class Solution {
+
+    int dp[11][2][1024][2][2];
+
+    int fun(int ind, bool tight, int mask, bool lz, bool isRepeated, string &s) {
+
+        if(ind == s.size()) return isRepeated;
+
+        if(dp[ind][tight][mask][lz][isRepeated] != -1) return dp[ind][tight][mask][lz][isRepeated];
+
+        int lb = 0, ub = tight ? s[ind]-'0' : 9;
+        int res = 0;
+        for(int cd = lb; cd <= ub; cd++) {
+            if(lz && cd == 0) res += fun(ind+1, tight && (cd == ub), mask, lz, isRepeated, s);
+            else {
+                bool isDigitUsed = mask & (1 << cd);
+                res += fun(ind+1, tight && (cd == ub), mask | (1 << cd), 0, isRepeated || isDigitUsed, s);
+            }
+        }
+
+        return dp[ind][tight][mask][lz][isRepeated] = res;
+    }
+public:
+    int numDupDigitsAtMostN(int n) {
+        string s = to_string(n);
+        memset(dp, -1, sizeof(dp));
+        return fun(0, 1, 0, 1, 0, s);
+    }
+};
